@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Nexus — Personas{% endblock %}
+{% block content %}
+<h1>Personas</h1>
+<p class="subtitle">
+    <a href="/subsystems" class="link">Subsystems</a> · Versioned prompt-persona
+    library — apply to sessions, delegate workers, or debate panels via the
+    <code>persona_apply_to_*</code> MCP tools.
+</p>
+
+<section class="stat-grid">
+    <div class="stat-card">
+        <h3>Personas</h3>
+        <span class="big-number">{{ personas | length }}</span>
+        <span class="small-note">registered</span>
+    </div>
+    <div class="stat-card">
+        <h3>Latest edits</h3>
+        <span class="big-number">
+            {% if personas %}{{ personas[0].updated_at.strftime("%Y-%m-%d") }}{% else %}—{% endif %}
+        </span>
+        <span class="small-note">newest update</span>
+    </div>
+</section>
+
+<section>
+    <h2>Personas</h2>
+    {% if personas %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Version</th>
+                <th>Author</th>
+                <th>Temp</th>
+                <th>Tags</th>
+                <th>Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in personas %}
+            <tr>
+                <td class="mono">{{ p.name }}</td>
+                <td>v{{ p.current_version }}</td>
+                <td class="dim">{{ p.author or "—" }}</td>
+                <td class="mono">{% if p.temperature is not none %}{{ "%.2f" | format(p.temperature) }}{% else %}—{% endif %}</td>
+                <td>
+                    {% for tag in p.tags %}
+                        <span class="pill pill-dim">{{ tag }}</span>
+                    {% endfor %}
+                </td>
+                <td class="mono dim">{{ p.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="dim empty">
+        No personas registered.  Create one with the <code>persona_create</code>
+        MCP tool.
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

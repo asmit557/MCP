@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Nexus{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/dashboard.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="/" class="brand">Nexus</a>
+        <a href="/">Overview</a>
+        <a href="/subsystems">Subsystems</a>
+        <a href="/traces">Traces</a>
+        <span class="version">v{{ version | default("1.0.0") }}</span>
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

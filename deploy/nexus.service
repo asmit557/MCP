@@ -1,0 +1,66 @@
+[Unit]
+Description=Nexus MCP server
+Documentation=https://github.com/asmit557/nexus
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# --- Where the process runs -------------------------------------------------
+# Users typically install into a dedicated system account.  Replace the
+# ``User=`` / ``Group=`` and paths below to match your deployment.
+User=nexus
+Group=nexus
+
+# --- Environment -----------------------------------------------------------
+# Load API keys + runtime overrides from a locked-down env file.  Chmod
+# 0600 root:nexus.  ``EnvironmentFile=-`` makes the path optional so a
+# service without cloud credentials still starts.
+EnvironmentFile=-/etc/nexus/nexus.env
+Environment=NEXUS_SERVER__DATA_DIR=/var/lib/nexus
+Environment=NEXUS_SERVER__TRANSPORT=http
+Environment=NEXUS_OBSERVABILITY__DASHBOARD__ENABLED=true
+
+# --- Working dir + executable ---------------------------------------------
+WorkingDirectory=/var/lib/nexus
+ExecStart=/usr/bin/env nexus serve
+
+# --- Restart policy --------------------------------------------------------
+# Restart on non-zero exit but back off if we're crash-looping.  The
+# rate-limit stops the unit if it burns out too fast (probably config).
+Restart=on-failure
+RestartSec=5s
+StartLimitInterval=60s
+StartLimitBurst=5
+
+# --- Sandboxing ------------------------------------------------------------
+# Basic sysd hardening — safe to enable for a stock deployment; may need
+# to be loosened if you use the Docker sandbox backend (which needs to
+# talk to the host Docker socket).
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ReadWritePaths=/var/lib/nexus
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+
+# --- Resource limits -------------------------------------------------------
+# Reasonable defaults; adjust for your instance size + traffic.
+LimitNOFILE=65536
+TasksMax=4096
+
+# --- Standard output -------------------------------------------------------
+# Nexus logs to stderr; journald captures it as-is.
+StandardOutput=null
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

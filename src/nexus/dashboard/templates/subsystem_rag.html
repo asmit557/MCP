@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Nexus — RAG collections{% endblock %}
+{% block content %}
+<h1>RAG</h1>
+<p class="subtitle">
+    <a href="/subsystems" class="link">Subsystems</a> · Collections indexed
+    for hybrid BM25 + dense retrieval.
+</p>
+
+<section class="stat-grid">
+    <div class="stat-card">
+        <h3>Collections</h3>
+        <span class="big-number">{{ collections | length }}</span>
+        <span class="small-note">indexed</span>
+    </div>
+    <div class="stat-card">
+        <h3>Documents</h3>
+        <span class="big-number">{{ total_documents }}</span>
+        <span class="small-note">across all collections</span>
+    </div>
+    <div class="stat-card">
+        <h3>Chunks</h3>
+        <span class="big-number">{{ total_chunks }}</span>
+        <span class="small-note">total</span>
+    </div>
+</section>
+
+<section>
+    <h2>Collections</h2>
+    {% if collections %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Documents</th>
+                <th>Chunks</th>
+                <th>Embedding model</th>
+                <th>Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for c in collections %}
+            <tr>
+                <td class="mono">{{ c.name }}</td>
+                <td>{{ c.document_count }}</td>
+                <td>{{ c.chunk_count }}</td>
+                <td class="mono dim">{{ c.embedding_model or "—" }}</td>
+                <td class="mono dim">{{ c.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="dim empty">
+        No RAG collections yet.  Create one via the
+        <code>rag_create_collection</code> MCP tool then index content with
+        <code>rag_index</code> or <code>rag_index_file</code>.
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

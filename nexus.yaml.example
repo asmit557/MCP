@@ -1,0 +1,133 @@
+# =============================================================================
+# Nexus — annotated example configuration
+# =============================================================================
+# This file is what you copy to `~/.nexus/config/nexus.yaml` on first run.
+# Every field has a sensible default; you only need to set what you want to
+# override. All values can also be overridden via NEXUS_ environment variables
+# (see `.env.example`).
+# =============================================================================
+
+version: 1
+
+# -----------------------------------------------------------------------------
+# Server
+# -----------------------------------------------------------------------------
+server:
+  transport: stdio              # stdio | http | both
+  http_port: 8765               # only used when transport=http|both
+  log_level: info               # debug | info | warning | error
+  tool_profile: standard        # minimal | standard | full | all
+  data_dir: ~/.nexus            # where nexus.db, vectors/, logs/ live
+
+# -----------------------------------------------------------------------------
+# Backends — one section per provider, all optional
+# -----------------------------------------------------------------------------
+backends:
+  ollama:
+    enabled: true
+    base_url: http://localhost:11434
+    priority: 10                # higher = preferred when constraints tie
+    default_models:
+      general: llama3.1:8b
+      code: qwen2.5-coder:7b
+      fast: llama3.2:3b
+      reasoning: deepseek-r1:14b
+      vision: llava:13b
+      embed: nomic-embed-text
+    keep_alive_minutes: 10      # ask Ollama to keep model resident
+
+  openai:
+    enabled: false              # flip on once OPENAI_API_KEY is set
+    api_key_env: OPENAI_API_KEY
+    priority: 5
+    default_models:
+      general: gpt-4o-mini
+      strong: gpt-4o
+      reasoning: o1-mini
+
+  groq:
+    enabled: false
+    api_key_env: GROQ_API_KEY
+    priority: 7                 # fast + cheap → high preference
+    default_models:
+      general: llama-3.3-70b-versatile
+      fast: llama-3.1-8b-instant
+
+# -----------------------------------------------------------------------------
+# Router
+# -----------------------------------------------------------------------------
+router:
+  mode: rules                   # rules | semantic | bandit | hybrid (M1=rules)
+  fallback_chain:               # tried in order if primary backend fails
+    - ollama/llama3.1:8b
+    - groq/llama-3.3-70b-versatile
+    - openai/gpt-4o-mini
+
+  task_types:
+    - name: general
+      default_model: ollama/llama3.1:8b
+    - name: code
+      default_model: ollama/qwen2.5-coder:7b
+    - name: fast
+      default_model: ollama/llama3.2:3b
+    - name: reasoning
+      default_model: ollama/deepseek-r1:14b
+    - name: creative
+      default_model: openai/gpt-4o
+      cache: false              # never cache creative outputs
+
+# -----------------------------------------------------------------------------
+# Cache
+# -----------------------------------------------------------------------------
+cache:
+  exact:
+    enabled: true
+    ttl_hours: 168              # 7 days
+  # semantic added in M2 — placeholder here for shape awareness:
+  # semantic:
+  #   enabled: false
+  #   similarity_threshold: 0.95
+  #   ttl_hours: 24
+
+# -----------------------------------------------------------------------------
+# Observability
+# -----------------------------------------------------------------------------
+observability:
+  trace_retention_days: 30
+  export_prometheus: false
+  dashboard:
+    enabled: true
+    port: 8765
+    auth: none                  # none | basic | token
+
+# -----------------------------------------------------------------------------
+# Sections below are placeholders — implemented in later milestones.
+# Uncommenting them today has no effect; they document the future shape.
+# -----------------------------------------------------------------------------
+
+# guardrails:
+#   input:
+#     - name: pii_detector
+#       mode: mask                    # block | warn | mask | log
+#   output:
+#     - name: llamaguard
+#       mode: block
+
+# privacy_budget:
+#   enabled: false
+#   max_bytes_per_month: 100_000_000
+#   on_exhaust: force_local
+
+# memory:
+#   decay_rate: 0.05
+#   retrieval_weights: { relevance: 0.6, recency: 0.2, importance: 0.2 }
+
+# rag:
+#   default_chunker: hierarchical
+#   chunk_size: 512
+#   chunk_overlap: 64
+
+# sandbox:
+#   runtime: docker
+#   memory_limit_mb: 512
+#   network: none

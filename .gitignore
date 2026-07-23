@@ -1,0 +1,215 @@
+# =============================================================================
+# Python
+# =============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# =============================================================================
+# Virtual environments
+# =============================================================================
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.pdm-python
+.uv/
+uv.lock
+
+# =============================================================================
+# Tooling caches
+# =============================================================================
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.benchmarks/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.cache/
+.ipynb_checkpoints/
+
+# =============================================================================
+# IDEs & editors
+# =============================================================================
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.spyderproject
+.spyproject
+
+# =============================================================================
+# OS junk
+# =============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.stackdump
+[Dd]esktop.ini
+
+# =============================================================================
+# Secrets & credentials — NEVER commit any of these
+#
+# The vault subsystem stores names in SQLite and bytes in the OS keyring
+# (default) OR a Fernet-encrypted blob at ``<data_dir>/vault.enc`` with
+# its key at ``vault.key``.  Both files must never leave the machine.
+# =============================================================================
+.env
+.env.local
+.env.*.local
+.envrc
+*.pem
+*.key
+!nexus.yaml.example
+!.env.example
+vault.enc
+vault.key
+secrets.json
+credentials.json
+service-account*.json
+
+# =============================================================================
+# Nexus runtime artifacts
+#
+# The canonical data dir is ``~/.nexus/`` — these entries only bite if
+# someone runs Nexus with a project-local data dir (tests, dev loops).
+# =============================================================================
+.nexus/
+nexus.db
+nexus.db-wal
+nexus.db-shm
+nexus.db.pre-restore-*
+nexus.db.backup-*
+*.sqlite
+*.sqlite-*
+
+# Storage subtrees (RAG vectors, KG, sandboxes, logs, imports)
+vectors/
+graph.kuzu/
+sandboxes/
+logs/
+training/
+chatlog-imports/
+inbox/
+screenshots/
+
+# Workspaces subsystem: registered folder metadata lives in SQLite; the
+# ``workspaces/`` name only collides if someone runs with a project-local
+# data dir.  Keep this line so it can't accidentally get committed.
+workspaces/
+
+# =============================================================================
+# Personal-productivity subsystems — user-data safeguards
+#
+# These patterns often collect private user data during development
+# (billing CSVs, exported chat logs, recorded audio).  Extra belt-and-
+# braces beyond the ``.nexus/`` entry above.
+# =============================================================================
+# Cost ledger CSV imports
+*_usage_*.csv
+*_billing_*.csv
+claude-billing*.csv
+anthropic-usage*.csv
+openai-usage*.csv
+
+# Voice / audio artifacts from ``nexus voice`` and transcription tests
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.ogg
+*.opus
+*.webm
+!tests/fixtures/**/*.wav
+!tests/fixtures/**/*.mp3
+!tests/fixtures/**/*.m4a
+
+# Faster-whisper / HuggingFace model downloads (usually in ~/.cache but
+# occasionally land in-tree if HF_HOME is overridden)
+.cache/huggingface/
+.cache/whisper/
+models/faster-whisper/
+models/whisper/
+
+# =============================================================================
+# Model weights & datasets — huge binaries, never in git
+# =============================================================================
+models/
+datasets/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.ckpt
+!tests/fixtures/**/*.bin
+
+# =============================================================================
+# Documentation build output
+# =============================================================================
+site/
+docs/_build/
+docs/generated/
+_autosummary/
+
+# =============================================================================
+# Dashboard build (reserved for a future JS/TS bundle)
+# =============================================================================
+node_modules/
+.next/
+.parcel-cache/
+
+# =============================================================================
+# Container & deployment artifacts
+# =============================================================================
+*.pid
+*.seed
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+docker-compose.override.yml
+.container-cache/
+
+# =============================================================================
+# CI / GitHub artifacts
+# =============================================================================
+.github_output
+.github_env

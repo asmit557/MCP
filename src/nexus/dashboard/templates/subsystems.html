@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Nexus — Subsystems{% endblock %}
+{% block content %}
+<h1>Subsystems</h1>
+<p class="subtitle">{{ wired }} of {{ total }} subsystems wired.</p>
+
+{% set categories = ["M3", "M4", "M5"] %}
+{% for cat in categories %}
+    {% set cat_cards = cards | selectattr("category", "equalto", cat) | list %}
+    {% if cat_cards %}
+        <section>
+            <h2>{{ cat }}</h2>
+            <div class="stat-grid">
+                {% for c in cat_cards %}
+                    <div class="stat-card{% if not c.wired %} stat-card-dim{% endif %}">
+                        <h3>
+                            {% if c.detail_href %}
+                                <a href="{{ c.detail_href }}" class="link">{{ c.name }}</a>
+                            {% else %}
+                                {{ c.name }}
+                            {% endif %}
+                        </h3>
+                        {% if c.wired %}
+                            {% if c.metrics %}
+                                {% for label, value in c.metrics %}
+                                    <div>
+                                        <span class="big-number">{{ value }}</span>
+                                        <span class="small-note">{{ label }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <span class="pill pill-ok">wired</span>
+                                <span class="small-note">no persistent state</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="pill pill-dim">disabled</span>
+                            <span class="small-note">not wired on this instance</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endfor %}
+
+<section>
+    <h2>Ops</h2>
+    <p class="dim">
+        Machine-readable status:
+        <a href="/healthz" class="link mono">/healthz</a> ·
+        <a href="/readyz" class="link mono">/readyz</a> ·
+        <a href="/metrics" class="link mono">/metrics</a>
+        (Prometheus format)
+    </p>
+</section>
+{% endblock %}

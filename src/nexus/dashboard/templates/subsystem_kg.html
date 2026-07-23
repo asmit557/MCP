@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Nexus — Knowledge graph{% endblock %}
+{% block content %}
+<h1>Knowledge graph</h1>
+<p class="subtitle">
+    <a href="/subsystems" class="link">Subsystems</a> · Entity + relation
+    store, LLM-extracted from arbitrary text.
+</p>
+
+<section class="stat-grid">
+    <div class="stat-card">
+        <h3>Entities</h3>
+        <span class="big-number">{{ stats.entities }}</span>
+        <span class="small-note">total</span>
+    </div>
+    <div class="stat-card">
+        <h3>Relations</h3>
+        <span class="big-number">{{ stats.relations }}</span>
+        <span class="small-note">edges</span>
+    </div>
+    {% for kind, count in stats.kinds.items() %}
+    <div class="stat-card">
+        <h3>{{ kind }}</h3>
+        <span class="big-number">{{ count }}</span>
+        <span class="small-note">of this kind</span>
+    </div>
+    {% endfor %}
+</section>
+
+<section>
+    <h2>Top predicates</h2>
+    {% if stats.top_predicates %}
+    <table>
+        <thead>
+            <tr><th>Predicate</th><th>Count</th></tr>
+        </thead>
+        <tbody>
+        {% for p in stats.top_predicates %}
+            <tr>
+                <td class="mono">{{ p.predicate }}</td>
+                <td>{{ p.count }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="dim empty">No relations yet.</p>
+    {% endif %}
+</section>
+
+<section>
+    <h2>Recent entities</h2>
+    {% if entities %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Kind</th>
+                <th>Description</th>
+                <th>Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for e in entities %}
+            <tr>
+                <td class="mono">{{ e.name }}</td>
+                <td>{{ e.kind }}</td>
+                <td class="dim">{{ (e.description or "")[:120] }}</td>
+                <td class="mono dim">{{ e.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="dim empty">
+        No entities yet.  Add via <code>kg_add_triple</code> or extract from
+        text with <code>kg_extract_from_text</code>.
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

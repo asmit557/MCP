@@ -1,0 +1,274 @@
+/* ---------------------------------------------------------------------------
+   Nexus dashboard — minimal dark theme.
+   Palette: near-black bg + one accent blue.  Everything else is grayscale.
+   No JS framework, no external fonts, no fancy transitions.  Keep it fast.
+   ------------------------------------------------------------------------ */
+
+:root {
+    --bg:        #0f1116;
+    --card:      #161a22;
+    --card-alt:  #1c212c;
+    --border:    #262c39;
+    --fg:        #e6e8ec;
+    --fg-dim:    #8b95a7;
+    --accent:    #58a6ff;
+    --ok:        #56d364;
+    --error:     #f97583;
+    --warn:      #e3b341;
+    --mono:      "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* -------- Nav bar -------- */
+nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.9rem 2rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+nav a {
+    color: var(--fg-dim);
+    text-decoration: none;
+    font-weight: 500;
+}
+nav a:hover { color: var(--fg); }
+nav a.brand {
+    color: var(--fg);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+nav .version {
+    margin-left: auto;
+    color: var(--fg-dim);
+    font-size: 0.85em;
+    font-family: var(--mono);
+}
+
+/* -------- Main content -------- */
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 2rem 0 0.75rem;
+    color: var(--fg);
+}
+h3 {
+    font-size: 0.85em;
+    font-weight: 500;
+    color: var(--fg-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 0.5rem;
+}
+.subtitle {
+    color: var(--fg-dim);
+    margin: 0 0 1.5rem;
+}
+section { margin-bottom: 1.5rem; }
+
+/* -------- Utility -------- */
+.mono { font-family: var(--mono); font-size: 0.9em; }
+.dim  { color: var(--fg-dim); }
+.link { color: var(--accent); text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.empty { padding: 1rem; }
+code {
+    font-family: var(--mono);
+    background: var(--card);
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+.label {
+    display: inline-block;
+    color: var(--fg-dim);
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-right: 0.4em;
+}
+
+/* -------- Stat cards -------- */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+.stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+.stat-card-dim {
+    opacity: 0.55;
+}
+.stat-card-dim .big-number {
+    color: var(--fg-dim);
+}
+.big-number {
+    font-size: 1.9rem;
+    font-weight: 600;
+    color: var(--fg);
+    line-height: 1.1;
+}
+.small-note {
+    color: var(--fg-dim);
+    font-size: 0.85em;
+}
+
+/* -------- Summary grid (trace detail) -------- */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.5rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+}
+.summary-grid > div {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.15rem 0;
+}
+
+/* -------- Tables -------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+th, td {
+    padding: 0.7rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+th {
+    background: var(--card-alt);
+    color: var(--fg-dim);
+    font-weight: 500;
+    font-size: 0.78em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+/* -------- Pills (status badges) -------- */
+.pill {
+    display: inline-block;
+    padding: 0.15em 0.6em;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 500;
+    text-transform: lowercase;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+}
+.pill-ok, .pill-success       { background: rgba(86,211,100,0.15); color: var(--ok);   border-color: rgba(86,211,100,0.3);   }
+.pill-error, .pill-cancelled  { background: rgba(249,117,131,0.15); color: var(--error); border-color: rgba(249,117,131,0.3); }
+.pill-running                 { background: rgba(88,166,255,0.15); color: var(--accent); border-color: rgba(88,166,255,0.3); }
+.pill-dim                     { background: rgba(139,149,167,0.12); color: var(--fg-dim); border-color: rgba(139,149,167,0.25); }
+
+/* -------- Forms (filter bar on /traces) -------- */
+.filters {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+.filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.78em;
+    color: var(--fg-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.filters input, .filters select {
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.4rem 0.5rem;
+    font-size: 13px;
+    min-width: 130px;
+    font-family: inherit;
+}
+.filters button {
+    background: var(--accent);
+    color: #0b0d12;
+    border: none;
+    border-radius: 4px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+}
+.filters button:hover { filter: brightness(1.1); }
+
+/* -------- Cards / backend calls / payloads -------- */
+.card, .backend-call {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+}
+pre.payload {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--fg);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+pre.payload.error { color: var(--error); }
+.error { color: var(--error); }

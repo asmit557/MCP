@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Nexus — Traces{% endblock %}
+{% block content %}
+<h1>Traces</h1>
+
+<form method="get" class="filters">
+    <label>
+        Tool
+        <input type="text" name="tool" value="{{ filters.tool }}" placeholder="route_task">
+    </label>
+    <label>
+        Status
+        <select name="status">
+            <option value="">any</option>
+            <option value="success" {% if filters.status == "success" %}selected{% endif %}>success</option>
+            <option value="error" {% if filters.status == "error" %}selected{% endif %}>error</option>
+            <option value="cancelled" {% if filters.status == "cancelled" %}selected{% endif %}>cancelled</option>
+            <option value="running" {% if filters.status == "running" %}selected{% endif %}>running</option>
+        </select>
+    </label>
+    <label>
+        Last N hours
+        <input type="number" name="since_hours" value="{{ filters.since_hours }}" min="1" max="8760" placeholder="all time">
+    </label>
+    <label>
+        Limit
+        <input type="number" name="limit" value="{{ filters.limit }}" min="1" max="500">
+    </label>
+    <button type="submit">Filter</button>
+    <a href="/traces" class="link">Reset</a>
+</form>
+
+{% if traces %}
+<p class="dim">Showing {{ traces | length }} trace(s), most recent first.</p>
+<table>
+    <thead>
+        <tr>
+            <th>Started</th>
+            <th>Tool</th>
+            <th>Status</th>
+            <th>Cost</th>
+            <th>Tokens</th>
+            <th>Latency</th>
+            <th>Feedback</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for t in traces %}
+        <tr>
+            <td class="mono">{{ t.started_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+            <td><a href="/traces/{{ t.trace_id }}" class="link mono">{{ t.tool }}</a></td>
+            <td><span class="pill pill-{{ t.status }}">{{ t.status }}</span></td>
+            <td>{{ t.total_cost_usd | dollars }}</td>
+            <td>{{ (t.total_tokens_in or 0) + (t.total_tokens_out or 0) }}</td>
+            <td>{{ t.total_latency_ms or "—" }} ms</td>
+            <td>
+                {% if t.user_feedback == "up" %}👍{% elif t.user_feedback == "down" %}👎{% else %}—{% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="dim empty">No traces match those filters. Try widening the window or clearing filters.</p>
+{% endif %}
+{% endblock %}

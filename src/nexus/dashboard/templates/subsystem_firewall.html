@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Nexus — Firewall{% endblock %}
+{% block content %}
+<h1>Firewall</h1>
+<p class="subtitle">
+    <a href="/subsystems" class="link">Subsystems</a> · Rule engine over
+    outbound URLs, backends, and prompt content.
+</p>
+
+<section class="stat-grid">
+    <div class="stat-card">
+        <h3>Rules</h3>
+        <span class="big-number">{{ stats.rules_enabled }} / {{ stats.rules_total }}</span>
+        <span class="small-note">enabled / total</span>
+    </div>
+    {% for action, count in stats.events_by_action.items() %}
+    <div class="stat-card">
+        <h3>Events · {{ action }}</h3>
+        <span class="big-number">{{ count }}</span>
+        <span class="small-note">audit log entries</span>
+    </div>
+    {% endfor %}
+</section>
+
+<section>
+    <h2>Rules</h2>
+    {% if rules %}
+    <table>
+        <thead>
+            <tr>
+                <th>Priority</th>
+                <th>Name</th>
+                <th>Kind</th>
+                <th>Action</th>
+                <th>Pattern</th>
+                <th>Enabled</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in rules %}
+            <tr>
+                <td>{{ r.priority }}</td>
+                <td class="mono">{{ r.name }}</td>
+                <td>{{ r.kind.value }}</td>
+                <td>
+                    <span class="pill pill-{{ 'ok' if r.action.value == 'allow' else ('error' if r.action.value == 'deny' else 'dim') }}">
+                        {{ r.action.value }}
+                    </span>
+                </td>
+                <td class="mono">{{ r.pattern }}</td>
+                <td>{% if r.enabled %}<span class="pill pill-ok">yes</span>{% else %}<span class="pill pill-dim">no</span>{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="dim empty">
+        No firewall rules yet.  Add one with the <code>firewall_add_rule</code>
+        MCP tool — a firewall with no rules is transparent (default allow).
+    </p>
+    {% endif %}
+</section>
+
+<section>
+    <h2>Recent events</h2>
+    {% if events %}
+    <table>
+        <thead>
+            <tr>
+                <th>At</th>
+                <th>Check</th>
+                <th>Subject</th>
+                <th>Action</th>
+                <th>Matched rule</th>
+                <th>Reason</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for e in events %}
+            <tr>
+                <td class="mono">{{ e.at.strftime("%H:%M:%S") }}</td>
+                <td>{{ e.check_kind.value }}</td>
+                <td class="mono">{{ e.subject[:80] }}</td>
+                <td>
+                    <span class="pill pill-{{ 'ok' if e.action == 'allowed' else ('error' if e.action == 'blocked' else 'dim') }}">
+                        {{ e.action }}
+                    </span>
+                </td>
+                <td class="mono dim">{{ e.matched_rule or "—" }}</td>
+                <td class="dim">{{ e.reason or "" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="dim empty">No firewall events yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

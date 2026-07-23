@@ -1,0 +1,54 @@
+# Keep the build context small — every extra byte slows ``docker build``
+# and can leak dev artefacts into the image.
+
+# VCS + workspace
+.git/
+.github/
+.hg/
+.svn/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python cruft
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+build/
+dist/
+
+# Virtual envs — never bake host paths into an image
+.venv/
+venv/
+env/
+
+# Local runtime state (users mount /data at runtime instead)
+.nexus/
+data/
+logs/
+
+# Docs + tests (not needed at runtime; the wheel is self-contained)
+docs/
+tests/
+evals/
+scripts/
+
+# Local user data
+.env
+*.log
+*.sqlite
+*.db
+
+# Docker artefacts we don't want to nest
+Dockerfile
+docker-compose*.yml

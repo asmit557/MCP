@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Nexus — Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<p class="subtitle">Nexus activity over the last 24 hours.</p>
+
+<section class="stat-grid">
+    <div class="stat-card">
+        <h3>Traces</h3>
+        <span class="big-number">{{ stats.total_traces or 0 }}</span>
+        <span class="small-note">
+            {{ stats.successful or 0 }} succeeded · {{ stats.errored or 0 }} errored
+        </span>
+    </div>
+    <div class="stat-card">
+        <h3>Success rate</h3>
+        <span class="big-number">{{ "%.0f" | format(success_rate) }}%</span>
+        <span class="small-note">of last 24h</span>
+    </div>
+    <div class="stat-card">
+        <h3>Cost (cloud)</h3>
+        <span class="big-number">{{ stats.cost_usd | default(0) | dollars }}</span>
+        <span class="small-note">
+            {{ (stats.tokens_in or 0) + (stats.tokens_out or 0) }} tokens
+        </span>
+    </div>
+    <div class="stat-card">
+        <h3>Avg latency</h3>
+        <span class="big-number">{{ "%.0f" | format(stats.avg_latency_ms or 0) }} ms</span>
+        <span class="small-note">end-to-end</span>
+    </div>
+    <div class="stat-card">
+        <h3>Backends</h3>
+        <span class="big-number">{{ healthy_count }} / {{ total_backends }}</span>
+        <span class="small-note">reachable</span>
+    </div>
+</section>
+
+<section>
+    <h2>Backends</h2>
+    {% if backends %}
+    <table>
+        <thead>
+            <tr>
+                <th>Backend</th>
+                <th>Kind</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Latency</th>
+                <th>Version</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for b in backends %}
+            {% set h = health_map.get(b.name) %}
+            <tr>
+                <td class="mono">{{ b.name }}</td>
+                <td>{{ b.kind }}</td>
+                <td>{{ b.config.priority }}</td>
+                <td>
+                    {% if h and h.reachable %}
+                        <span class="pill pill-ok">reachable</span>
+                    {% elif h %}
+                        <span class="pill pill-error">down</span>
+                    {% else %}
+                        <span class="pill pill-dim">unknown</span>
+                    {% endif %}
+                </td>
+                <td>{% if h and h.latency_ms is not none %}{{ h.latency_ms }} ms{% else %}—{% endif %}</td>
+                <td class="dim">{{ h.version if h and h.version else "—" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="dim empty">No backends enabled. Edit <code>~/.nexus/config/nexus.yaml</code> and set <code>enabled: true</code> under a backend.</p>
+    {% endif %}
+</section>
+
+<section>
+    <h2>Recent traces</h2>
+    <p><a href="/traces" class="link">See all traces →</a></p>
+    {% if recent_traces %}
+    <table>
+        <thead>
+            <tr>
+                <th>Started</th>
+                <th>Tool</th>
+                <th>Status</th>
+                <th>Cost</th>
+                <th>Latency</th>
+                <th>Tokens</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for t in recent_traces %}
+            <tr>
+                <td class="mono">{{ t.started_at.strftime("%H:%M:%S") }}</td>
+                <td><a href="/traces/{{ t.trace_id }}" class="link mono">{{ t.tool }}</a></td>
+                <td>
+                    <span class="pill pill-{{ t.status }}">{{ t.status }}</span>
+                </td>
+                <td>{{ t.total_cost_usd | dollars }}</td>
+                <td>{{ t.total_latency_ms or "—" }} ms</td>
+                <td>{{ (t.total_tokens_in or 0) + (t.total_tokens_out or 0) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="dim empty">No traces yet. Ask Claude to call a Nexus tool.</p>
+    {% endif %}
+</section>
+{% endblock %}

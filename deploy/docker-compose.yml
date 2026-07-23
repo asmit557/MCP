@@ -1,0 +1,54 @@
+# Docker Compose stack for Nexus.
+#
+# Usage:
+#   cp .env.example .env    # then fill in the credentials you'll use
+#   docker compose up -d
+#
+# Then point Claude Desktop at Nexus by adding an ``mcpServers.nexus``
+# entry to ~/Library/Application Support/Claude/claude_desktop_config.json
+# (or the equivalent path on your OS).  For containerised stdio the
+# canonical pattern is ``docker exec -i nexus nexus serve --transport stdio``.
+
+services:
+  nexus:
+    image: nexus-mcp:1.0.0
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: nexus
+    restart: unless-stopped
+
+    environment:
+      # Enable the HTTP dashboard so ``/healthz``, ``/readyz``,
+      # ``/metrics`` and the federation endpoints are reachable.
+      NEXUS_SERVER__TRANSPORT: http
+      NEXUS_OBSERVABILITY__DASHBOARD__ENABLED: "true"
+      NEXUS_OBSERVABILITY__DASHBOARD__HOST: "0.0.0.0"
+      NEXUS_OBSERVABILITY__DASHBOARD__PORT: "8765"
+
+    # Load API keys + runtime overrides from ``.env`` in the same dir
+    # as this compose file.  Never commit ``.env``.
+    env_file:
+      - .env
+
+    volumes:
+      # Persistent state — DB, config, logs, vectors, sandbox workdirs.
+      - nexus_data:/data
+
+    ports:
+      - "8765:8765"    # dashboard + federation + metrics
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u,sys; sys.exit(0 if u.urlopen('http://127.0.0.1:8765/healthz',timeout=3).status==200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  nexus_data:
+    driver: local

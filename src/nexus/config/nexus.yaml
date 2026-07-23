@@ -1,0 +1,26 @@
+  workspaces:
+    enabled: true
+    watch: true
+
+  inbox:
+    enabled: true
+    watch_screenshots: false     # flip to true after testing manually
+    watch_clipboard: false       # same
+    clipboard_poll_seconds: 2.0
+
+  chatlog:
+    enabled: true
+
+  vault:
+    enabled: true
+    backend: keyring             # Windows Credential Manager
+
+  notifications:
+    enabled: true
+    channel: desktop             # OS toast via plyer
+
+  costs:
+    enabled: true
+
+  bridges:
+    enabled: false               # only when you have upstream servers to connect

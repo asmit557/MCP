@@ -1,0 +1,219 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nexus-mcp"
+version = "1.0.0"
+description = "Nexus — the intelligent local LLM router MCP. Routing, caching, guardrails, observability, RAG, memory, and agentic execution across every local + cloud LLM, under one MCP."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Asmit", email = "asmitv595@gmail.com" },
+]
+keywords = [
+    "mcp", "llm", "router", "ollama", "openai", "anthropic", "groq",
+    "rag", "agents", "claude", "guardrails", "observability",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+dependencies = [
+    # MCP protocol
+    "mcp>=1.2.0",
+    # Data modelling & config
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    # Async I/O
+    "httpx>=0.27",
+    "anyio>=4.3",
+    "aiosqlite>=0.20",
+    # CLI
+    "typer>=0.12",
+    "rich>=13.7",
+    # Logging
+    "structlog>=24.1",
+    # Tokenization (for cost & length estimates)
+    "tiktoken>=0.7",
+    # Structured output validation (F5) — small dep, used everywhere
+    "jsonschema>=4.20",
+    # Dashboard (used starting Milestone 1)
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.1",
+    "pytest-asyncio>=0.23",
+    "pytest-mock>=3.14",
+    "hypothesis>=6.100",
+    "coverage>=7.5",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "types-PyYAML",
+]
+# Feature-gated extras — installed only when the user opts in
+vectors = [
+    "lancedb>=0.10",
+    "sentence-transformers>=3.0",
+]
+guardrails = [
+    "presidio-analyzer>=2.2",
+    "presidio-anonymizer>=2.2",
+]
+rag = [
+    "rank-bm25>=0.2.2",
+    "pymupdf>=1.24",
+    "pdfplumber>=0.11",
+    "tree-sitter>=0.22",
+    "duckdb>=1.0",
+    "readability-lxml>=0.8",
+]
+agents = [
+    "playwright>=1.44",
+    "docker>=7.1",
+]
+multimodal = [
+    "pillow>=10.0",
+    "pytesseract>=0.3.10",
+]
+graph = [
+    "kuzu>=0.4",
+]
+# Personal-productivity subsystems (Phase 1-4 growth surface).
+# Each subsystem defaults to disabled — installing this extra just makes
+# the imports available so the user can opt-in via config.
+personal = [
+    # Vault + secure secret storage
+    "keyring>=25.0",
+    "cryptography>=42.0",
+    # Workspaces + inbox screenshot/clipboard watchers
+    "watchdog>=4.0",
+    "pyperclip>=1.9",
+    # Notifications
+    "plyer>=2.1",
+    # Human-friendly time parsing for "remind me tomorrow"
+    "dateparser>=1.2",
+    # Local voice input
+    "faster-whisper>=1.0",
+    "sounddevice>=0.4",
+    "numpy>=1.26",
+    # Optional: parse Claude Desktop's LevelDB conversation store
+    # (pure-python fallback path also supported when this isn't installed)
+    "plyvel-ci>=1.5; platform_system != 'Windows'",
+]
+all = [
+    "nexus-mcp[vectors,guardrails,rag,agents,multimodal,graph,personal]",
+]
+
+[project.scripts]
+nexus = "nexus.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/asmit557/nexus"
+Repository = "https://github.com/asmit557/nexus"
+Issues = "https://github.com/asmit557/nexus/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nexus"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/nexus",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "pyproject.toml",
+    "nexus.yaml.example",
+    ".env.example",
+    "deploy/",
+    "Dockerfile",
+    ".dockerignore",
+]
+
+# ---------------------------------------------------------------------------
+# Tooling
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    "E501",  # line-too-long handled by formatter
+    "B008",  # function calls in defaults (needed by Typer / FastAPI)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["B011", "SIM117"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+namespace_packages = true
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+# Relaxed on adapters / third-party wrappers
+module = ["nexus.backends.*", "nexus.rag.parsers.*", "nexus.media.*"]
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+]
+markers = [
+    "integration: marks tests requiring live backends (deselect with -m 'not integration')",
+    "slow: marks slow tests",
+]
+
+[tool.coverage.run]
+source = ["src/nexus"]
+branch = true
+
+[tool.coverage.report]
+exclude_also = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]

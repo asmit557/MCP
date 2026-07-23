@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Trace {{ trace.trace_id | short_id }} — Nexus{% endblock %}
+{% block content %}
+<h1>Trace <span class="mono">{{ trace.trace_id }}</span></h1>
+<p><a href="/traces" class="link">← back to all traces</a></p>
+
+<section class="summary-grid">
+    <div><span class="label">Tool</span><span class="mono">{{ trace.tool }}</span></div>
+    <div><span class="label">Status</span><span class="pill pill-{{ trace.status }}">{{ trace.status }}</span></div>
+    <div><span class="label">Started</span><span class="mono">{{ trace.started_at.isoformat() }}</span></div>
+    <div><span class="label">Ended</span><span class="mono">{{ trace.ended_at.isoformat() if trace.ended_at else "—" }}</span></div>
+    <div><span class="label">Latency</span>{{ trace.total_latency_ms or "—" }} ms</div>
+    <div><span class="label">Cost</span>{{ trace.total_cost_usd | dollars }}</div>
+    <div><span class="label">Tokens</span>{{ trace.total_tokens_in }} in / {{ trace.total_tokens_out }} out</div>
+    <div><span class="label">Feedback</span>
+        {% if trace.user_feedback == "up" %}👍 up{% elif trace.user_feedback == "down" %}👎 down{% else %}—{% endif %}
+    </div>
+    {% if trace.parent_trace_id %}
+    <div>
+        <span class="label">Parent</span>
+        <a href="/traces/{{ trace.parent_trace_id }}" class="link mono">{{ trace.parent_trace_id | short_id }}</a>
+    </div>
+    {% endif %}
+</section>
+
+{% if trace.route_decision %}
+<section>
+    <h2>Route decision</h2>
+    <div class="summary-grid">
+        <div><span class="label">Task type</span><span class="mono">{{ trace.route_decision.task_type or "—" }}</span></div>
+        <div><span class="label">Backend</span><span class="mono">{{ trace.route_decision.backend }}</span></div>
+        <div><span class="label">Model</span><span class="mono">{{ trace.route_decision.model }}</span></div>
+        <div><span class="label">Strategy</span>{{ trace.route_decision.strategy }}</div>
+        <div><span class="label">Confidence</span>{{ "%.2f" | format(trace.route_decision.confidence) }}</div>
+        <div><span class="label">Est. cost</span>{{ trace.route_decision.estimated_cost_usd | dollars }}</div>
+    </div>
+    <p><span class="label">Reason</span> {{ trace.route_decision.reason }}</p>
+    {% if trace.route_decision.fallback_chain %}
+    <p>
+        <span class="label">Fallback chain</span>
+        {% for m in trace.route_decision.fallback_chain %}
+            <span class="mono">{{ m }}</span>{% if not loop.last %} → {% endif %}
+        {% endfor %}
+    </p>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if trace.cache_lookup %}
+<section>
+    <h2>Cache</h2>
+    <p>
+        {% if trace.cache_lookup.hit %}
+            <span class="pill pill-ok">HIT</span> · layer: <span class="mono">{{ trace.cache_lookup.layer }}</span>
+            {% if trace.cache_lookup.similarity %} · similarity: {{ "%.3f" | format(trace.cache_lookup.similarity) }}{% endif %}
+        {% else %}
+            <span class="pill pill-dim">miss</span>
+        {% endif %}
+    </p>
+</section>
+{% endif %}
+
+{% if trace.backend_calls %}
+<section>
+    <h2>Backend calls</h2>
+    {% for c in trace.backend_calls %}
+    <div class="card backend-call">
+        <div class="summary-grid">
+            <div><span class="label">Backend</span><span class="mono">{{ c.backend }}</span></div>
+            <div><span class="label">Model</span><span class="mono">{{ c.model }}</span></div>
+            <div><span class="label">Status</span><span class="pill pill-{{ c.status }}">{{ c.status }}</span></div>
+            <div><span class="label">Latency</span>{{ c.latency_ms or "—" }} ms</div>
+            <div><span class="label">Tokens</span>{{ c.tokens_in }} in / {{ c.tokens_out }} out</div>
+            <div><span class="label">Cost</span>{{ c.cost_usd | dollars }}</div>
+            <div><span class="label">Cached</span>{% if c.cached %}yes{% else %}no{% endif %}</div>
+        </div>
+        {% if c.error %}<p class="error">{{ c.error }}</p>{% endif %}
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if trace.guardrail_results %}
+<section>
+    <h2>Guardrails</h2>
+    <table>
+        <thead><tr><th>Rule</th><th>Stage</th><th>Passed</th><th>Action</th><th>Reason</th></tr></thead>
+        <tbody>
+        {% for gr in trace.guardrail_results %}
+        <tr>
+            <td class="mono">{{ gr.guardrail_name }}</td>
+            <td>{{ gr.stage }}</td>
+            <td>{% if gr.passed %}✓{% else %}✗{% endif %}</td>
+            <td>{{ gr.action }}</td>
+            <td>{{ gr.reason or "" }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
+<section>
+    <h2>Input</h2>
+    <pre class="payload">{{ trace.input | tojson(indent=2) }}</pre>
+</section>
+
+{% if trace.output %}
+<section>
+    <h2>Output</h2>
+    <pre class="payload">{{ trace.output | tojson(indent=2) }}</pre>
+</section>
+{% endif %}
+
+{% if trace.error %}
+<section>
+    <h2>Error</h2>
+    <pre class="payload error">{{ trace.error }}</pre>
+</section>
+{% endif %}
+{% endblock %}

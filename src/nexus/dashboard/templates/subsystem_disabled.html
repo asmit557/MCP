@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Nexus — {{ subsystem_name }} disabled{% endblock %}
+{% block content %}
+<h1>{{ subsystem_name }}</h1>
+<p class="subtitle">This subsystem is not wired on this instance.</p>
+
+<p class="dim empty">
+    <code>nexus.{{ subsystem_slug }}</code> was <code>None</code> at
+    startup — usually because a required dependency was missing or the
+    subsystem's <code>startup()</code> raised.  Check
+    <a href="/subsystems" class="link">the subsystems overview</a> or
+    run <code>nexus doctor</code> from the CLI for a full diagnostic
+    breakdown.
+</p>
+{% endblock %}
